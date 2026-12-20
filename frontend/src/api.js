@@ -1,0 +1,74 @@
+const TOKEN_KEY = "auth_token";
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+async function request(path, { method = "GET", body } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) headers.Authorization = `Token ${token}`;
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || "Something went wrong.");
+  return data;
+}
+
+export const login = (username, password) =>
+  request("/auth/login/", { method: "POST", body: { username, password } });
+export const logout = () => request("/auth/logout/", { method: "POST" });
+export const getMe = () => request("/auth/me/");
+
+export const getTasks = (params = {}) =>
+  request(`/tasks/?${new URLSearchParams(params)}`);
+export const createTask = (data) =>
+  request("/tasks/", { method: "POST", body: data });
+export const updateTask = (id, changes) =>
+  request(`/tasks/${id}/`, { method: "PATCH", body: changes });
+export const deleteTask = (id) => request(`/tasks/${id}/`, { method: "DELETE" });
+
+export const getCustomers = () => request("/crm/customers/");
+export const createCustomer = (data) =>
+  request("/crm/customers/", { method: "POST", body: data });
+export const deleteCustomer = (id) =>
+  request(`/crm/customers/${id}/`, { method: "DELETE" });
+
+export const getOpportunities = () => request("/crm/opportunities/");
+export const createOpportunity = (data) =>
+  request("/crm/opportunities/", { method: "POST", body: data });
+export const updateOpportunity = (id, changes) =>
+  request(`/crm/opportunities/${id}/`, { method: "PATCH", body: changes });
+export const deleteOpportunity = (id) =>
+  request(`/crm/opportunities/${id}/`, { method: "DELETE" });
+
+export const getStats = () => request("/dashboard/stats/");
+
+export const getActivities = (oppId) => request(`/crm/activities/?opportunity=${oppId}`);
+export const createActivity = (data) =>
+  request("/crm/activities/", { method: "POST", body: data });
+export const updateActivity = (id, changes) =>
+  request(`/crm/activities/${id}/`, { method: "PATCH", body: changes });
+export const deleteActivity = (id) =>
+  request(`/crm/activities/${id}/`, { method: "DELETE" });
+
+
+
+export const askAssistant = (messages, lang) =>
+  request("/assistant/chat/", { method: "POST", body: { messages, lang } });
+export const getAssistantStatus = () => request("/assistant/status/");
+export const sendChat = (message, conversationId, lang) =>
+  request("/assistant/chat/", {
+    method: "POST",
+    body: { message, conversation_id: conversationId, lang },
+  });
+export const getConversations = () => request("/assistant/conversations/");
+export const getConversation = (id) => request(`/assistant/conversations/${id}/`);
+export const deleteConversation = (id) =>
+  request(`/assistant/conversations/${id}/`, { method: "DELETE" });

@@ -12,9 +12,15 @@ if not SECRET_KEY:
         SECRET_KEY = "dev-only-insecure-key"
     else:
         raise RuntimeError("Set the DJANGO_SECRET_KEY environment variable.")
-
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,crm-ai-powered.vercel.app").split(",")
-
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,crm-ai-powered.vercel.app"
+    ).split(",")
+    if host.strip()
+]
+ALLOWED_HOSTS.append(".vercel.app")
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

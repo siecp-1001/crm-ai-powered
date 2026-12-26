@@ -1,14 +1,33 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Requests to /api are forwarded to Django, so no CORS setup is needed in dev.
 export default defineConfig({
   plugins: [react()],
+
   server: {
+    host: "0.0.0.0",
     port: 5173,
+
     proxy: {
-      "/api": "http://127.0.0.1:8000",
-      "/media": "http://127.0.0.1:8000",
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+      },
+      "/media": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+      },
     },
+  },
+
+  preview: {
+    host: "0.0.0.0",
+    allowedHosts: ["crm-ai-powered-1687-ten.vercel.app"],
+  },
+
+  build: {
+    outDir: "dist",
+    sourcemap: false,
   },
 });

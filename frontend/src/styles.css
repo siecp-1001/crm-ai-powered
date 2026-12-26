@@ -315,3 +315,526 @@ html[lang="ar"] h1 { letter-spacing: 0; }
 .chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-item .ghost { border: 0; padding: .3rem .6rem; font-size: 1.1rem; line-height: 1; }
 @media (max-width: 760px) { .assistant-layout { grid-template-columns: 1fr; } }
+.ads-controls { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.pill {
+  display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+  padding: .1rem .7rem; margin-inline-end: .5rem; font-size: .9rem;
+}
+th.num, td.num { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* ---------- social ---------- */
+.nav { flex-wrap: wrap; }
+.count { background: var(--danger); color: #fff; border-radius: 999px; padding: 0 .4rem; font-size: .75rem; margin-inline-start: .35rem; }
+.social { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.avatar.square { border-radius: 6px; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.verified { width: 16px; height: 16px; margin-inline-start: 4px; vertical-align: -2px; flex: none; }
+button.plain { background: none; border: 0; padding: 0; border-radius: 50%; line-height: 0; }
+.small-btn { padding: .15rem .6rem; font-size: .8rem; margin-top: .3rem; }
+
+.composer, .post, .person, .profile-head, .profile-form { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.composer { padding: 1rem; margin-bottom: 1rem; display: grid; gap: .6rem; }
+textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: .6rem .7rem; }
+.composer textarea { min-height: 4.5rem; resize: vertical; }
+.composer-bar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.composer-bar .spacer { flex: 1; }
+.preview { max-width: 100%; max-height: 260px; border-radius: 4px; border: 1px solid var(--line); object-fit: cover; }
+.chips-row { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.chip.on { border-color: var(--accent); color: var(--accent); }
+
+.post { padding: 1rem; margin-bottom: .9rem; }
+.post-head { display: flex; gap: .75rem; align-items: flex-start; }
+.post-who { flex: 1; min-width: 0; }
+.post-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .75rem 0; }
+.post-image { display: block; max-width: 100%; max-height: 460px; border-radius: 4px; margin: .5rem 0; }
+.post-actions { display: flex; gap: .25rem; border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .4rem; flex-wrap: wrap; }
+.pact { background: transparent; color: var(--muted); border: 0; padding: .4rem .7rem; font-weight: 600; }
+.pact:hover { color: var(--ink); }
+.pact.on { color: var(--accent); }
+.comments { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .7rem; display: grid; gap: .7rem; }
+.comment { display: flex; gap: .6rem; }
+.comment-body { flex: 1; min-width: 0; background: var(--well); border-radius: 4px; padding: .5rem .7rem; }
+.comment-body p { margin: .2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-form { display: flex; gap: .5rem; }
+.comment-form input { flex: 1; min-width: 0; }
+
+.person { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; margin-bottom: .6rem; }
+.person-info { flex: 1; min-width: 0; }
+
+.profile-head { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; padding: 1.25rem; margin-bottom: 1.25rem; }
+.profile-info { flex: 1; min-width: 220px; }
+.profile-info h1 { margin-bottom: .25rem; }
+.profile-form { padding: 1.25rem; display: grid; gap: .9rem; margin-bottom: 1.25rem; }
+.profile-form label { display: grid; gap: .3rem; }
+.profile-form label.check { display: flex; align-items: center; gap: .5rem; color: var(--ink); }
+.row-gap { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+.alert-row { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .9rem; margin-bottom: .5rem; font-weight: 500; }
+.alert-row.fresh { border-inline-start: 4px solid var(--accent); }
+.alert-text { display: grid; gap: .1rem; }
+
+/* =========================================
+   RECROVA TALENT - PURPLE SOCIAL DESIGN
+========================================= */
+
+:root {
+  --recrova-purple: #642eea;
+  --recrova-purple-dark: #171052;
+  --recrova-page: #f5f3fc;
+  --recrova-border: #e9e5f1;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--recrova-page);
+}
+
+.recrova-shell {
+  min-height: 100vh;
+  padding-bottom: 96px;
+  background: var(--recrova-page);
+}
+
+/* TOP BAR */
+
+.recrova-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+
+  min-height: 58px;
+  padding: 8px max(20px, calc((100vw - 1180px) / 2));
+
+  color: #fff;
+
+  background: linear-gradient(
+    105deg,
+    #100b49 0%,
+    #211064 55%,
+    #190d58 100%
+  );
+
+  border: 0;
+
+  box-shadow: 0 2px 14px rgba(20, 10, 70, .16);
+}
+
+.recrova-topbar-left,
+.recrova-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* BRAND */
+
+.recrova-brand-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 0;
+
+  color: #fff;
+  background: transparent;
+  border: 0;
+}
+
+.recrova-brand-button:hover {
+  background: transparent;
+}
+
+.recrova-brand-button .brand {
+  color: #fff;
+  font-size: 1.08rem;
+  white-space: nowrap;
+}
+
+.recrova-brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+
+  place-items: center;
+
+  color: #5426d7;
+  background: #fff;
+
+  border-radius: 50%;
+
+  font-size: 1.35rem;
+  font-weight: 800;
+
+  box-shadow: 0 0 0 2px rgba(255,255,255,.25);
+}
+
+/* TOP BAR BUTTONS */
+
+.recrova-username {
+  max-width: 180px;
+  overflow: hidden;
+
+  color: #e9e4ff;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recrova-icon-button,
+.recrova-logout-button {
+  padding: 7px 13px;
+
+  color: #fff;
+  background: rgba(255,255,255,.12);
+
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+}
+
+.recrova-icon-button:hover,
+.recrova-logout-button:hover {
+  background: rgba(255,255,255,.2);
+}
+
+/* MAIN CONTENT */
+
+.recrova-page-content {
+  width: min(1040px, calc(100% - 32px));
+
+  margin: 16px auto 0;
+
+  min-width: 0;
+}
+
+/* FLOATING BOTTOM NAVIGATION */
+
+.recrova-bottom-nav {
+  position: fixed;
+
+  z-index: 60;
+
+  right: 50%;
+  bottom: 14px;
+
+  display: flex;
+
+  width: min(680px, calc(100% - 28px));
+  min-height: 68px;
+
+  align-items: stretch;
+  justify-content: space-around;
+
+  gap: 4px;
+  padding: 6px;
+
+  overflow-x: auto;
+
+  transform: translateX(50%);
+
+  background: rgba(255,255,255,.97);
+
+  border: 1px solid #e8e2f4;
+  border-radius: 22px;
+
+  box-shadow: 0 8px 30px rgba(26,15,74,.14);
+
+  backdrop-filter: blur(14px);
+
+  scrollbar-width: none;
+}
+
+.recrova-bottom-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* NAV ITEMS */
+
+.recrova-nav-item {
+  position: relative;
+
+  display: flex;
+
+  flex: 1 0 66px;
+  min-width: 58px;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+  padding: 5px 7px;
+
+  color: #77718f;
+  background: transparent;
+
+  border: 0;
+  border-radius: 16px;
+
+  font-weight: 500;
+}
+
+.recrova-nav-item:hover {
+  color: var(--recrova-purple);
+  background: #f7f3ff;
+}
+
+.recrova-nav-item.active {
+  color: var(--recrova-purple);
+  background: #eee8ff;
+}
+
+/* NAV ICONS */
+
+.recrova-nav-icon {
+  position: relative;
+
+  display: block;
+
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.recrova-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+
+  font-size: .7rem;
+  line-height: 1.2;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* NOTIFICATION BADGE */
+
+.recrova-nav-count {
+  position: absolute;
+
+  top: -7px;
+  inset-inline-end: -12px;
+
+  min-width: 16px;
+
+  padding: 1px 4px;
+
+  color: #fff;
+  background: #e04465;
+
+  border: 2px solid #fff;
+  border-radius: 999px;
+
+  font-size: .62rem;
+  line-height: 1.2;
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+
+  .recrova-shell {
+    padding-bottom: 88px;
+  }
+
+  .recrova-topbar {
+    min-height: 54px;
+    padding: 7px 12px;
+  }
+
+  .recrova-brand-button .brand {
+    font-size: .95rem;
+  }
+
+  .recrova-brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .recrova-username {
+    display: none;
+  }
+
+  .recrova-icon-button,
+  .recrova-logout-button {
+    padding: 6px 9px;
+    font-size: .8rem;
+  }
+
+  .recrova-page-content {
+    width: calc(100% - 20px);
+    margin-top: 10px;
+  }
+
+  .recrova-bottom-nav {
+    bottom: 8px;
+
+    width: calc(100% - 16px);
+    min-height: 64px;
+
+    border-radius: 19px;
+  }
+
+  .recrova-nav-item {
+    flex-basis: 58px;
+    min-width: 52px;
+    padding-inline: 4px;
+  }
+
+  .recrova-nav-label {
+    font-size: .64rem;
+  }
+}
+
+
+/* =========================================
+   RECROVA FEED - FORCE PURPLE LIGHT THEME
+========================================= */
+
+:root {
+  color-scheme: light !important;
+
+  --bg: #f5f3fc !important;
+  --well: #f0edfa !important;
+  --surface: #ffffff !important;
+  --ink: #171044 !important;
+  --muted: #77718f !important;
+  --line: #e9e5f1 !important;
+
+  --accent: #642eea !important;
+  --accent-ink: #ffffff !important;
+
+  --danger: #dc355c !important;
+  --info: #642eea !important;
+  --good: #238b68 !important;
+}
+
+/* Main background */
+html,
+body,
+#root,
+.shell,
+.recrova-shell {
+  background: #f5f3fc !important;
+  color: #171044 !important;
+}
+
+/* Feed layout */
+.social,
+.home,
+.crm {
+  background: transparent !important;
+}
+
+/* Composer and feed cards */
+.composer,
+.post,
+.person,
+.profile-head,
+.profile-form,
+.chart-card,
+.card {
+  background: #ffffff !important;
+  color: #171044 !important;
+  border: 1px solid #e9e5f1 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 3px 12px rgba(35, 20, 80, .045) !important;
+}
+
+/* Post text */
+.post-body,
+.post p,
+.post strong,
+.post-who,
+.post-head {
+  color: #171044;
+}
+
+/* Inputs and text areas */
+input,
+textarea,
+select,
+.composer textarea {
+  background: #faf9fe !important;
+  color: #171044 !important;
+  border: 1px solid #e5e0ef !important;
+  border-radius: 12px !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9992aa !important;
+}
+
+/* Main buttons */
+button:not(.ghost):not(.plain):not(.tab):not(.pact):not(.chip):not(.recrova-nav-item) {
+  background: #642eea;
+  color: #ffffff;
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+/* Post action buttons */
+.pact {
+  color: #77718f !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.pact:hover,
+.pact.on {
+  color: #642eea !important;
+  background: #f0eaff !important;
+}
+
+/* Chips and filters */
+.chip,
+.pill {
+  background: #ffffff !important;
+  color: #77718f !important;
+  border: 1px solid #e9e5f1 !important;
+}
+
+.chip.on {
+  background: #eee8ff !important;
+  color: #642eea !important;
+  border-color: #642eea !important;
+}
+
+/* Avatars */
+.avatar {
+  background: #642eea !important;
+  color: #ffffff !important;
+}
+
+/* Dividers */
+.post-actions,
+.comments {
+  border-color: #e9e5f1 !important;
+}
+
+/* Bottom navigation */
+.recrova-bottom-nav {
+  background: rgba(255,255,255,.97) !important;
+  border-color: #e9e5f1 !important;
+}
+
+.recrova-nav-item {
+  color: #77718f !important;
+  background: transparent !important;
+}
+
+.recrova-nav-item.active {
+  color: #642eea !important;
+  background: #eee8ff !important;
+}
+
+/* Arabic text */
+html[lang="ar"] body {
+  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif !important;
+}

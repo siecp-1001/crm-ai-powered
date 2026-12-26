@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const STRINGS = {
   en: {
-    brand: "Workdesk",
+    brand: "Recrova Talent",
     navDashboard: "Dashboard", navTasks: "Tasks", navCrm: "CRM",
     signOut: "Sign out", loading: "Loading…",
     switchLang: "العربية", switchLangLabel: "Switch to Arabic",
@@ -58,7 +58,7 @@ const STRINGS = {
   },
 
   ar: {
-    brand: "Workdesk",
+    brand: "Recrova Talent",
     navDashboard: "لوحة المعلومات", navTasks: "المهام", navCrm: "إدارة العملاء",
     signOut: "تسجيل الخروج", loading: "جارٍ التحميل…",
     switchLang: "English", switchLangLabel: "التبديل إلى الإنجليزية",
@@ -119,7 +119,7 @@ const I18nContext = createContext(null);
 export function I18nProvider({ children }) {
   const [lang, setLang] = useState(() => {
     try {
-      return localStorage.getItem("lang") === "ar" ? "ar" : "en";
+        return localStorage.getItem("lang") === "en" ? "en" : "ar";
     } catch {
       return "en";
     }

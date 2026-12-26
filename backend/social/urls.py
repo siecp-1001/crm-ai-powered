@@ -1,0 +1,31 @@
+from django.urls import path
+from . import chat, jobs, views
+
+urlpatterns = [
+    path("register/", views.register),
+    path("me/profile/", views.my_profile),
+    path("profiles/", views.profiles),
+    path("profiles/<int:uid>/", views.profile_detail),
+    path("profiles/<int:uid>/follow/", views.follow),
+    path("profiles/<int:uid>/block/", chat.block),
+    path("blocks/", chat.blocks),
+    path("posts/", views.posts),
+    path("posts/<int:pk>/", views.post_detail),
+    path("posts/<int:pk>/like/", views.like),
+    path("posts/<int:pk>/repost/", views.repost),
+    path("posts/<int:pk>/bookmark/", views.bookmark),
+    path("posts/<int:pk>/comments/", views.post_comments),
+    path("comments/<int:pk>/", views.comment_detail),
+    path("notifications/", views.notifications),
+    path("notifications/read/", views.notifications_read),
+    path("messages/", chat.conversations),
+    path("messages/unread/", chat.unread),
+    path("messages/with/<int:uid>/", chat.thread),
+    path("messages/with/<int:uid>/send/", chat.send_message),
+    path("messages/with/<int:uid>/read/", chat.mark_read),
+    path("messages/<int:pk>/", chat.delete_message),
+    path("jobs/", jobs.jobs),
+    path("jobs/<int:pk>/", jobs.job_detail),
+    path("jobs/<int:pk>/apply/", jobs.apply),
+    path("jobs/<int:pk>/applicants/", jobs.applicants),
+]

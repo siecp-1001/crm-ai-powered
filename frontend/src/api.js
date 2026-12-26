@@ -4,23 +4,33 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
+function firstError(data) {
+  for (const v of Object.values(data || {})) {
+    const m = Array.isArray(v) ? v[0] : v;
+    if (typeof m === "string") return m;
+  }
+  return "";
+}
+
 async function request(path, { method = "GET", body } = {}) {
-  const headers = { "Content-Type": "application/json" };
+  const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Token ${token}`;
 
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let payload;
+  if (body instanceof FormData) {
+    payload = body; // the browser sets the multipart header itself
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
 
+  const res = await fetch(`/api${path}`, { method, headers, body: payload });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || "Something went wrong.");
+  if (!res.ok) throw new Error(data.detail || firstError(data) || "Something went wrong.");
   return data;
 }
-
 export const login = (username, password) =>
   request("/auth/login/", { method: "POST", body: { username, password } });
 export const logout = () => request("/auth/logout/", { method: "POST" });
@@ -72,3 +82,60 @@ export const getConversations = () => request("/assistant/conversations/");
 export const getConversation = (id) => request(`/assistant/conversations/${id}/`);
 export const deleteConversation = (id) =>
   request(`/assistant/conversations/${id}/`, { method: "DELETE" });
+
+export const getAdsStatus = () => request("/ads/status/");
+export const getAdsSummary = (days) => request(`/ads/summary/?days=${days}`);
+export const syncAds = (days) =>
+  request("/ads/sync/", { method: "POST", body: { days } });
+
+// ---------- social ----------
+const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
+
+export const register = (kind, name, email, password) =>
+  request("/social/register/", { method: "POST", body: { kind, name, email, password } });
+export const getMyProfile = () => request("/social/me/profile/");
+export const updateMyProfile = (formData) =>
+  request("/social/me/profile/", { method: "PATCH", body: formData });
+export const searchProfiles = (q, kind) => request(`/social/profiles/?${qs({ q, kind })}`);
+export const getProfile = (id) => request(`/social/profiles/${id}/`);
+export const followUser = (id) => request(`/social/profiles/${id}/follow/`, { method: "POST" });
+export const unfollowUser = (id) => request(`/social/profiles/${id}/follow/`, { method: "DELETE" });
+
+export const getPosts = (params = {}) => request(`/social/posts/?${qs(params)}`);
+export const createPost = (formData) => request("/social/posts/", { method: "POST", body: formData });
+export const deletePost = (id) => request(`/social/posts/${id}/`, { method: "DELETE" });
+export const togglePost = (id, what, on) =>
+  request(`/social/posts/${id}/${what}/`, { method: on ? "POST" : "DELETE" });
+export const getComments = (id) => request(`/social/posts/${id}/comments/`);
+export const addComment = (id, body, parent) =>
+  request(`/social/posts/${id}/comments/`, { method: "POST", body: { body, parent } });
+export const deleteComment = (id) => request(`/social/comments/${id}/`, { method: "DELETE" });
+
+export const getNotifications = (countOnly = false) =>
+  request(`/social/notifications/${countOnly ? "?count=1" : ""}`);
+export const markNotificationsRead = () =>
+  request("/social/notifications/read/", { method: "POST" });
+export const changePassword = (current, next) =>
+  request("/auth/password/", { method: "POST", body: { current, new: next } });
+// ---------- chat ----------
+export const getChats = () => request("/social/messages/");
+export const getChatUnread = () => request("/social/messages/unread/");
+export const getChatThread = (id, after) =>
+  request(`/social/messages/with/${id}/${after !== undefined ? `?after=${after}` : ""}`);
+export const sendChatMessage = (id, formData) =>
+  request(`/social/messages/with/${id}/send/`, { method: "POST", body: formData });
+export const markChatRead = (id) =>
+  request(`/social/messages/with/${id}/read/`, { method: "POST" });
+export const deleteChatMessage = (id) => request(`/social/messages/${id}/`, { method: "DELETE" });
+export const getBlocks = () => request("/social/blocks/");
+export const blockUser = (id) => request(`/social/profiles/${id}/block/`, { method: "POST" });
+export const unblockUser = (id) => request(`/social/profiles/${id}/block/`, { method: "DELETE" });
+
+// ---------- jobs ----------
+export const getJobs = (params = {}) => request(`/social/jobs/?${qs(params)}`);
+export const createJob = (data) => request("/social/jobs/", { method: "POST", body: data });
+export const updateJob = (id, data) =>
+  request(`/social/jobs/${id}/`, { method: "PATCH", body: data });
+export const deleteJob = (id) => request(`/social/jobs/${id}/`, { method: "DELETE" });
+export const applyToJob = (id) => request(`/social/jobs/${id}/apply/`, { method: "POST" });
+export const getApplicants = (id) => request(`/social/jobs/${id}/applicants/`);

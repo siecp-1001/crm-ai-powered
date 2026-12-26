@@ -18,13 +18,16 @@ const DARK = {
 };
 
 function useDark() {
-  const query = "(prefers-color-scheme: dark)";
-  const [dark, setDark] = useState(() => window.matchMedia(query).matches);
+  const [dark, setDark] = useState(isDark);
   useEffect(() => {
-    const m = window.matchMedia(query);
-    const onChange = (e) => setDark(e.matches);
-    m.addEventListener("change", onChange);
-    return () => m.removeEventListener("change", onChange);
+    const update = () => setDark(isDark());
+    const m = window.matchMedia("(prefers-color-scheme: dark)");
+    m.addEventListener("change", update);
+    window.addEventListener("themechange", update);
+    return () => {
+      m.removeEventListener("change", update);
+      window.removeEventListener("themechange", update);
+    };
   }, []);
   return dark;
 }

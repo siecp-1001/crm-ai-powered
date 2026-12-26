@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-
+import json
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Local development works as before. For production set DJANGO_DEBUG=0.
@@ -28,8 +28,30 @@ INSTALLED_APPS = [
     "tasks",
     "crm",
     "dashboard",
-    "assistant"
+    "assistant",
+    "ads",
+    "social"
 ]
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+_SECRETS_FILE = BASE_DIR / "secrets.json"
+try:
+    _SECRETS = json.loads(_SECRETS_FILE.read_text(encoding="utf-8")) if _SECRETS_FILE.exists() else {}
+except (OSError, ValueError):
+    _SECRETS = {}
+
+
+def _secret(name, default=""):
+    return str(os.environ.get(name) or _SECRETS.get(name) or default).strip()
+
+
+def _list(name):
+    return [x.strip() for x in _secret(name).split(",") if x.strip()]
+
+
+META_ACCESS_TOKEN = _secret("META_ACCESS_TOKEN")
+META_AD_ACCOUNT_IDS = _list("META_AD_ACCOUNT_IDS")
+META_API_VERSION = _secret("META_API_VERSION", "v27.0")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -80,6 +102,19 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"user": "600/min", "login": "10/min"},
 }
 
+# Email (welcome message on sign-up)
+EMAIL_HOST = _secret("EMAIL_HOST")
+EMAIL_PORT = int(_secret("EMAIL_PORT", "587") or 587)
+EMAIL_HOST_USER = _secret("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = _secret("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = _secret("EMAIL_USE_TLS", "1") not in ("0", "false", "False")
+DEFAULT_FROM_EMAIL = _secret("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "Recrova Talent <no-reply@localhost>")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"   # prints the email in your terminal
+)
+SITE_URL = _secret("SITE_URL", "http://localhost:5173")
 X_FRAME_OPTIONS = "DENY"
 
 LOCAL_AI_BASE_URL = os.environ.get("LOCAL_AI_BASE_URL", "http://localhost:11434/v1")

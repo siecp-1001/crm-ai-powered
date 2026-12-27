@@ -163,15 +163,6 @@ CSRF_TRUSTED_ORIGINS = [o for o in CORS_ALLOWED_ORIGINS if o.startswith("https:/
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Database: a hosted PostgreSQL (SQLite can't keep data on Vercel)
-DATABASE_URL = _secret("DATABASE_URL")
-if DATABASE_URL:
-    import dj_database_url
-
-    DATABASES = {
-        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=0, ssl_require=True)
-    }
-elif IS_VERCEL:
-    raise RuntimeError("Set the DATABASE_URL environment variable (a hosted PostgreSQL).")
 
 # Static files for the admin pages (no build step needed)
 STATIC_ROOT = BASE_DIR / "staticfiles"

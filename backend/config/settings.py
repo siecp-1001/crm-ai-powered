@@ -153,21 +153,19 @@ ALLOWED_HOSTS = [
 
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 MIDDLEWARE.insert(2, "corsheaders.middleware.CorsMiddleware")
-CORS_ALLOWED_ORIGINS = [
-    o.strip()
-    for o in _secret("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
-    if o.strip()
-]
-CSRF_TRUSTED_ORIGINS = [o for o in CORS_ALLOWED_ORIGINS if o.startswith("https://")] + [
-    "https://*.vercel.app"
-]
 CORS_ALLOW_ALL_ORIGINS = False
 
 CORS_ALLOWED_ORIGINS = [
+    "https://crm-ai-powered-rihkgb17u-siecp1001s-projects.vercel.app",
     "https://crm-ai-powered-kkk.vercel.app",
-    "https://crm-ai-powered.vercel.app",
 ]
 
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://crm-ai-powered-rihkgb17u-siecp1001s-projects.vercel.app",
+    "https://crm-ai-powered-kkk.vercel.app",
+]
 CORS_ALLOW_CREDENTIALS = True
 # Vercel terminates HTTPS in front of Django. Without this line the HTTPS redirect loops forever.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

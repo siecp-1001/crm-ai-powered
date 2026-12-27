@@ -1,6 +1,6 @@
 import logging
 import threading
-
+import os
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.utils.html import escape
@@ -50,11 +50,13 @@ def _send(to, name, kind):
 
 
 def send_welcome(email, name, kind):
-    """Runs in the background, so a slow mail server never delays sign-up."""
     def run():
         try:
             _send(email, name, kind)
         except Exception:
             log.exception("Could not send the welcome email to %s", email)
 
-    threading.Thread(target=run, daemon=True).start()
+    if os.environ.get("VERCEL"):
+        run()
+    else:
+        threading.Thread(target=run, daemon=True).start()

@@ -4,6 +4,26 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
+// Empty in local development (Vite forwards /api to Django). On the live site it holds the backend address.
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const MEDIA_KEYS = new Set(["avatar", "image", "attachment"]);
+
+// Photos and files come back as "/media/...". Point them at the backend when it lives elsewhere.
+function fixMedia(v) {
+  if (!API_BASE) return v;
+  if (Array.isArray(v)) return v.map(fixMedia);
+  if (v && typeof v === "object") {
+    const out = {};
+    for (const k of Object.keys(v)) {
+      out[k] = MEDIA_KEYS.has(k) && typeof v[k] === "string" && v[k].startsWith("/media/")
+        ? API_BASE + v[k]
+        : fixMedia(v[k]);
+    }
+    return out;
+  }
+  return v;
+}
+
 function firstError(data) {
   for (const v of Object.values(data || {})) {
     const m = Array.isArray(v) ? v[0] : v;
@@ -25,11 +45,16 @@ async function request(path, { method = "GET", body } = {}) {
     payload = JSON.stringify(body);
   }
 
-  const res = await fetch(`/api${path}`, { method, headers, body: payload });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/api${path}`, { method, headers, body: payload });
+  } catch {
+    throw new Error("Can't reach the server. Check your connection and try again.");
+  }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || firstError(data) || "Something went wrong.");
-  return data;
+  return fixMedia(data);
 }
 export const login = (username, password) =>
   request("/auth/login/", { method: "POST", body: { username, password } });

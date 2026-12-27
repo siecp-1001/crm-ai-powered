@@ -133,3 +133,70 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+
+# =====================================================================
+# Production on Vercel. Values come from Vercel environment variables.
+# =====================================================================
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in _secret("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app").split(",")
+    if h.strip()
+]
+
+# Let the frontend call the API
+INSTALLED_APPS += ["corsheaders"]
+MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+MIDDLEWARE.insert(2, "corsheaders.middleware.CorsMiddleware")
+CORS_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in _secret("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+    if o.strip()
+]
+CSRF_TRUSTED_ORIGINS = [o for o in CORS_ALLOWED_ORIGINS if o.startswith("https://")] + [
+    "https://*.vercel.app"
+]
+
+# Vercel terminates HTTPS in front of Django. Without this line the HTTPS redirect loops forever.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Database: a hosted PostgreSQL (SQLite can't keep data on Vercel)
+DATABASE_URL = _secret("DATABASE_URL")
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=0, ssl_require=True)
+    }
+elif IS_VERCEL:
+    raise RuntimeError("Set the DATABASE_URL environment variable (a hosted PostgreSQL).")
+
+# Static files for the admin pages (no build step needed)
+STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = True
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+# Uploaded photos and chat files: S3-compatible storage (Cloudflare R2, Supabase Storage, AWS S3)
+if _secret("S3_BUCKET"):
+    INSTALLED_APPS += ["storages"]
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    AWS_STORAGE_BUCKET_NAME = _secret("S3_BUCKET")
+    AWS_S3_ENDPOINT_URL = _secret("S3_ENDPOINT") or None
+    AWS_ACCESS_KEY_ID = _secret("S3_KEY")
+    AWS_SECRET_ACCESS_KEY = _secret("S3_SECRET")
+    AWS_S3_REGION_NAME = _secret("S3_REGION", "auto")
+    AWS_S3_CUSTOM_DOMAIN = _secret("S3_PUBLIC_DOMAIN") or None
+    AWS_QUERYSTRING_AUTH = False
+    AWS_DEFAULT_ACL = None
+    AWS_S3_FILE_OVERWRITE = False
+elif IS_VERCEL:
+    import warnings
+
+    warnings.warn("S3_BUCKET is not set: uploaded photos and files will NOT be kept on Vercel.")
+
+EMAIL_TIMEOUT = 10    

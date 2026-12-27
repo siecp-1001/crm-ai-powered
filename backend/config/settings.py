@@ -36,7 +36,8 @@ INSTALLED_APPS = [
     "dashboard",
     "assistant",
     "ads",
-    "social"
+    "social",
+    "corsheaders",
 ]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

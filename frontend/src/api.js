@@ -5,7 +5,7 @@ export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 // Empty in local development (Vite forwards /api to Django). On the live site it holds the backend address.
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const API_BASE = "https://crm-ai-powered-kkk.vercel.app";
 const MEDIA_KEYS = new Set(["avatar", "image", "attachment"]);
 
 // Photos and files come back as "/media/...". Point them at the backend when it lives elsewhere.
